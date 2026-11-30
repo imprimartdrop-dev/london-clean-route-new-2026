@@ -1,6 +1,7 @@
 // Read-only server quotation for GoodSpotless's existing booking preview.
 const url = Deno.env.get("SUPABASE_URL") ?? "";
 const secret = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+const anon = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
 const origins = new Set(["https://goodspotless.uk","https://www.goodspotless.uk"]);
 const extrasMinutes: Record<string,number> = {ironing:30,laundry:30,windows:30,fridge:30,oven:60};
 const rates = { recurring:1990, once:2250, products:600 }; // once/products are proposals only
@@ -14,6 +15,13 @@ Deno.serve(async (req: Request) => {
   if(req.method==="OPTIONS") return new Response(null,{status:204,headers});
   if(req.method!=="POST") return reply(405,{error:"method_not_allowed"});
   try {
+    const bearer=req.headers.get("Authorization") ?? "";
+    if(!/^Bearer [^ ]+$/.test(bearer))return reply(401,{error:"authentication_required"});
+    if(!url||!anon||!secret)return reply(503,{error:"unavailable"});
+    const auth=await fetch(url+"/auth/v1/user",{headers:{apikey:anon,Authorization:bearer}});
+    if(!auth.ok)return reply(401,{error:"authentication_required"});
+    const user=await auth.json();
+    if(!user.email_confirmed_at||user.is_anonymous===true)return reply(403,{error:"verified_email_required"});
     const raw=await req.text();
     if(raw.length>4096)return reply(413,{error:"request_too_large"});
     const x=JSON.parse(raw);
@@ -50,5 +58,5 @@ Deno.serve(async (req: Request) => {
       availability=area.length&&staff.length&&matches.length?"manual_confirmation_required":"no_configured_availability";
     }
     return reply(200,{currency:"GBP",quoteVersion:"preview-v1",durationMinutes,suggestedMinutes,ratePence:rate,subtotalPence:subtotal,productsPence:productFee,totalPence:subtotal+productFee,requiresTailoredQuote:suggestedMinutes>480||durationMinutes<suggestedMinutes,availability,provisional:true,bookingCreated:false,paymentCreated:false});
-  }catch{return reply(400,{error:"quote_unavailable"});}
+  }catch{return reply(503,{error:"quote_unavailable"});}
 });
