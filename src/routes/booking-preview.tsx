@@ -51,6 +51,11 @@ function BookingPreview() {
   const [city, setCity] = useState("London");
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
+  const [accountTab, setAccountTab] = useState<"overview"|"schedule"|"help">("overview");
+  const [cancelled, setCancelled] = useState(false);
+  const [cancelConfirm, setCancelConfirm] = useState(false);
+  const [newDate, setNewDate] = useState("");
+  const [newWindow, setNewWindow] = useState("flexible");
   const labels = [tr("Quote","Orçamento"),tr("Time","Horário"),tr("Address","Endereço"),tr("Payment","Pagamento")];
   const frequencies = [["multiple",tr("More than once a week","Mais de uma vez por semana")],["weekly",tr("Every week","Toda semana")],["fortnightly",tr("Every two weeks","A cada duas semanas")],["once",tr("One-off","Uma vez")]];
   const accessOptions = [["someone",tr("Someone at home","Alguém em casa")],["keys",tr("Spare keys","Chaves reservas")],["concierge",tr("Concierge","Porteiro")],["lockbox",tr("Key safe","Cofre de chaves")]];
@@ -63,7 +68,7 @@ function BookingPreview() {
     if (step === 0 && recommended > 8) { setError(tr("This configuration needs a tailored quote.","Esta configuração precisa de orçamento personalizado.")); return; }
     if (step === 1 && (!date || date < todayLocal)) { setError(tr("Choose a preferred date.","Escolha uma data preferida.")); return; }
     if (step === 2 && (!name.trim() || !phone.trim() || !address.trim() || !city.trim())) { setError(tr("Complete the required contact and address fields.","Preencha os dados obrigatórios.")); return; }
-    if (step === 3) { setDone(true); return; }
+    if (step === 3) { setNewDate(date); setNewWindow(window); setDone(true); return; }
     setStep(s => s + 1);
   };
   const today = new Date();
@@ -73,10 +78,30 @@ function BookingPreview() {
   return <section className="container-page max-w-3xl py-10">
     <p className="eyebrow">{tr("Booking prototype · not live","Protótipo de reserva · não publicado")}</p>
     <h1 className="text-3xl md:text-5xl my-4">{tr("Book your regular cleaning","Agende sua limpeza regular")}</h1>
-    <p className="rounded-lg bg-[#f4f1df] p-4 text-sm mb-6">{tr("Demonstration only. Use fictional details. Nothing is sent, stored, booked or charged. For real requests, use the existing quote form.","Apenas demonstração. Use dados fictícios. Nada é enviado, armazenado, reservado ou cobrado. Para pedidos reais, use o formulário atual.")}</p>
+    <p className="rounded-lg bg-[#f4f1df] p-4 text-sm mb-6">{tr("Demonstration only. Use fictional details. Nothing is sent, stored, booked or charged. No real availability or payments are represented.","Apenas demonstração. Use dados fictícios. Nada é enviado, armazenado, reservado ou cobrado. Não representa disponibilidade ou pagamentos reais.")}</p>
     <nav aria-label={tr("Booking steps","Etapas da reserva")} className="grid grid-cols-4 text-center text-xs sm:text-sm gap-1">{labels.map((label,i)=><span key={label} aria-current={step===i?"step":undefined} className={"border-b-4 pb-3 "+(i<=step?"border-[#234a3d] text-[#234a3d] font-semibold":"border-[#dce5dd] text-muted-foreground")}>{i+1}. {label}</span>)}</nav>
     <div className="my-5 rounded-xl border border-[#dce5dd] bg-white p-4 flex justify-between items-center gap-4"><span className="text-sm">{tr("Illustrative price per visit","Preço ilustrativo por visita")}</span><strong className="text-2xl">{gbp(total)}</strong></div>
-    {done?<div role="status" className="rounded-xl border p-6 space-y-3"><h2 className="text-2xl">{tr("Preview complete","Demonstração concluída")}</h2><p>{tr("No booking or payment was created.","Nenhuma reserva ou cobrança foi criada.")}</p><a className="lcr-button" href="/#quote">{tr("Request a real quote","Solicitar orçamento real")}</a></div>:<div className="space-y-6">
+    {done?<div className="space-y-5">
+      <div role="status" className="rounded-xl bg-[#e4eee6] p-5"><h2 className="text-2xl">{tr("My account — preview","Minha conta — demonstração")}</h2><p className="mt-2 text-sm">{tr("Your checkout preview is complete. No booking, email or payment was created.","Sua demonstração de checkout foi concluída. Nenhuma reserva, e-mail ou cobrança foi criada.")}</p></div>
+      <nav aria-label={tr("Customer account","Conta do cliente")} className="grid grid-cols-3 gap-2">{([["overview",tr("My clean","Minha limpeza")],["schedule",tr("Manage","Gerenciar")],["help",tr("Help","Ajuda")]] as const).map(([id,label])=><button key={id} type="button" aria-pressed={accountTab===id} className={"rounded-lg border p-3 text-sm font-semibold "+(accountTab===id?"bg-[#e4eee6] border-[#234a3d]":"bg-white border-[#d4ddd5]")} onClick={()=>{setAccountTab(id);setCancelConfirm(false);}}>{label}</button>)}</nav>
+      {accountTab==="overview"&&<div className="rounded-xl border bg-white p-5 space-y-4">
+        <div className="flex justify-between items-center gap-2"><h3 className="text-xl font-semibold">{tr("Your next clean","Sua próxima limpeza")}</h3><span className="text-sm">{cancelled?tr("Cancelled in preview","Cancelada na prévia"):tr("Sample — not confirmed","Simulação — não confirmada")}</span></div>
+        <dl className="space-y-2 text-sm"><div>{tr("Date","Data")}: {date}</div><div>{tr("Arrival window","Chegada")}: {windows.find(w=>w[0]===window)?.[1]}</div><div>{tr("Duration","Duração")}: {hours}h</div><div>{tr("Frequency","Frequência")}: {frequencies.find(f=>f[0]===frequency)?.[1]}</div><div>{tr("Estimated total per visit","Total estimado por visita")}: <strong>{gbp(total)}</strong></div></dl>
+        <p className="text-sm">{tr("Cleaner assignment, actual availability, confirmation and receipts will appear here once the live service is connected.","A atribuição do profissional, disponibilidade real, confirmação e recibos aparecerão aqui após conectar o serviço real.")}</p>
+        <button type="button" className="lcr-button" onClick={()=>setAccountTab("schedule")}>{tr("Manage this clean","Gerenciar esta limpeza")}</button>
+      </div>}
+      {accountTab==="schedule"&&<div className="rounded-xl border bg-white p-5 space-y-4">
+        <h3 className="text-xl font-semibold">{tr("Manage your cleaning","Gerencie sua limpeza")}</h3>
+        {cancelled?<p>{tr("This sample booking is cancelled.","Esta reserva de demonstração foi cancelada.")}</p>:<>
+          <label className="block">{tr("New preferred date","Nova data preferida")}<input type="date" min={todayLocal} className={input} value={newDate} onChange={e=>setNewDate(e.target.value)}/></label>
+          {choice(windows,newWindow,setNewWindow)}
+          <button type="button" className="lcr-button" disabled={!newDate||newDate<todayLocal} onClick={()=>{setDate(newDate);setWindow(newWindow);setAccountTab("overview");}}>{tr("Preview reschedule","Simular reagendamento")}</button>
+          <div className="border-t pt-4">{cancelConfirm?<><p className="mb-3">{tr("Cancel this sample cleaning? No actual booking is affected.","Cancelar esta limpeza de demonstração? Nenhuma reserva real será afetada.")}</p><button type="button" className="underline mr-4" onClick={()=>{setCancelled(true);setCancelConfirm(false);setAccountTab("overview");}}>{tr("Confirm sample cancellation","Confirmar cancelamento simulado")}</button><button type="button" className="underline" onClick={()=>setCancelConfirm(false)}>{tr("Keep","Manter")}</button></>:<button type="button" className="underline text-red-700" onClick={()=>setCancelConfirm(true)}>{tr("Cancel sample cleaning","Cancelar limpeza de demonstração")}</button>}</div>
+        </>}
+      </div>}
+      {accountTab==="help"&&<div className="rounded-xl border bg-white p-5 space-y-4"><h3 className="text-xl font-semibold">{tr("Help & communication","Ajuda e comunicação")}</h3><p>{tr("In the live account, customers will receive booking updates by email and can contact support using the internal help centre. Messaging is not connected in this prototype.","Na conta real, os clientes receberão atualizações por e-mail e poderão usar a central interna de ajuda. As mensagens não estão conectadas neste protótipo.")}</p><p className="text-sm">{tr("No messages have been sent.","Nenhuma mensagem foi enviada.")}</p></div>}
+      <button type="button" className="lcr-button-back" onClick={()=>{setDone(false);setStep(0);setCancelled(false);setAccountTab("overview");}}>{tr("Start another preview","Iniciar outra demonstração")}</button>
+    </div>:<div className="space-y-6">
       {step===0&&<>
         <h2 className="text-2xl">{tr("Customise your clean","Personalize sua limpeza")}</h2>
         <label className="block">{tr("Your postcode","Seu postcode")}<input className={input} value={postcode} onChange={e=>setPostcode(e.target.value)} onBlur={()=>setPostcode(normalisePostcode(postcode))} placeholder="SW1A 1AA"/></label>
@@ -127,6 +152,6 @@ function BookingPreview() {
       {error&&<p role="alert" className="text-red-700">{error}</p>}
       <div className="flex gap-3 justify-between"><button type="button" disabled={step===0} className="lcr-button-back disabled:opacity-40" onClick={()=>{setError("");setStep(s=>s-1);}}>{tr("Back","Voltar")}</button><button type="button" className="lcr-button" onClick={next}>{step===3?tr("Finish preview","Concluir demonstração"):tr("Continue","Continuar")}</button></div>
     </div>}
-    <div className="mt-10 border-t pt-5 flex flex-wrap gap-4"><a className="underline" href="/#quote">{tr("Existing quote form","Formulário atual")}</a><a className="underline" href="https://wa.me/447999873253" target="_blank" rel="noopener noreferrer">WhatsApp</a></div>
+    <p className="mt-10 border-t pt-5 text-sm text-muted-foreground">{tr("Independent booking preview. No real customer data or payments are stored.","Prévia independente de reservas. Nenhum dado real de cliente ou pagamento é armazenado.")}</p>
   </section>;
 }
