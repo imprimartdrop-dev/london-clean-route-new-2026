@@ -1,0 +1,80 @@
+name: Isolate public SEO release
+on:
+  push:
+    branches: [release/seo-premium360]
+    paths: ['.github/workflows/seo-only-release.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: goodspotless-public-seo
+  cancel-in-progress: false
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/release/seo-premium360'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.3.10'
+      - name: Start from current main and copy only reviewed public SEO changes
+        run: |
+          source_sha=$(git rev-parse HEAD)
+          git fetch origin main
+          git switch -c seo-isolated origin/main
+          git checkout "$source_sha" -- src/routes/index.tsx src/routes/domestic-cleaning-london.tsx src/routes/deep-cleaning-london.tsx src/routes/end-of-tenancy-cleaning-london.tsx src/routes/airbnb-cleaning-london.tsx src/routes/office-cleaning-london.tsx src/routes/after-builders-cleaning-london.tsx src/routes/cleaners-islington.tsx src/routes/cleaners-clapham.tsx src/routes/cleaners-ealing.tsx src/routes/guides.cleaning-prices-london.tsx src/routes/guides.end-of-tenancy-cleaning-checklist.tsx src/components/site/ServiceLanding.tsx src/components/site/AreaLanding.tsx src/components/site/CleaningGuide.tsx src/lib/seo.ts src/lib/service-quote-link.ts src/lib/service-quote-link.test.ts src/lib/conversions.ts src/test/seo-release.test.ts src/test/seo-rendered-pages.test.tsx public/sitemap.xml scripts/seo-http-check.py docs/seo-premium360.md docs/seo-release-checklist.md docs/sitemap-release-candidate.xml docs/image-optimization-report.json
+          for asset in 6946F2FD-E78D-44E7-B145-4DC10A11E592 8E99BFF5-8792-42BE-85B0-B9CB3E0A0D99 0BE17092-01EE-4FD0-8C19-E960D7293714 EA4F9977-3A1E-479D-B3AE-425B62C0D7C8; do
+            git checkout "$source_sha" -- "src/assets/$asset.webp"
+          done
+          for width in 640 900 1280; do
+            git checkout "$source_sha" -- "src/assets/6946F2FD-E78D-44E7-B145-4DC10A11E592-$width.webp"
+          done
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("scripts/seo-http-check.py")
+          s=p.read_text()
+          s=s.replace('for path in ["/admin","/booking-preview","/customer-account-preview"]:','for path in ["/admin"]:')
+          s += '\nfor path in ["/booking-preview","/customer-account-preview"]:\n    try:\n        with urlopen(base+path,timeout=20) as res:\n            raise AssertionError(("unreleased prototype must be absent",path,res.status))\n    except HTTPError as e:\n        assert e.code==404,(path,e.code)\n    print("PASS unreleased prototype absent",path,flush=True)\n'
+          p.write_text(s)
+          p=Path("src/server.ts")
+          s=p.read_text()
+          anchor='return await normalizeCatastrophicSsrResponse(response);'
+          assert s.count(anchor)==1
+          s=s.replace(anchor,'''const normalized = await normalizeCatastrophicSsrResponse(response);
+                const hostname = new URL(request.url).hostname;
+                if (hostname !== "goodspotless.uk" && hostname !== "www.goodspotless.uk" && hostname !== "127.0.0.1" && hostname !== "localhost") {
+                  const headers = new Headers(normalized.headers);
+                  headers.set("X-Robots-Tag", "noindex, nofollow");
+                  return new Response(normalized.body, { status: normalized.status, statusText: normalized.statusText, headers });
+                }
+                return normalized;''')
+          p.write_text(s)
+          PY
+          git add scripts/seo-http-check.py src/server.ts
+          git diff --cached --check
+          git diff --cached --stat
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+      - run: bun run test
+      - name: Verify public SEO HTTP and absence of prototype routes
+        run: |
+          npx --yes wrangler@4.169.1 dev --config .output/server/wrangler.json --local --ip 127.0.0.1 --port 4173 > /tmp/seo-public.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; cat /tmp/seo-public.log' EXIT
+          for i in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:4173/ -o /dev/null; then break; fi
+            sleep 1
+          done
+          python3 scripts/seo-http-check.py
+      - name: Save isolated candidate (never deploy or merge main)
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add src/routeTree.gen.ts
+          git diff --cached --check
+          git commit -m 'Isolate validated public SEO from unfinished booking application'
+          git push origin HEAD:refs/heads/release/seo-public-only
