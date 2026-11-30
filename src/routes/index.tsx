@@ -1,3 +1,4 @@
+import {AREA_PATHS,GUIDE_PATHS,organizationSchema,safeJsonLd} from "../lib/seo";
 import brandedHero from "../assets/6946F2FD-E78D-44E7-B145-4DC10A11E592.png";
 import tenancyPhoto from "../assets/8E99BFF5-8792-42BE-85B0-B9CB3E0A0D99.png";
 import buildersPhoto from "../assets/0BE17092-01EE-4FD0-8C19-E960D7293714.png";
@@ -369,8 +370,9 @@ function HomePage() {
   useEffect(() => { setQuoteService(serviceFromSearch(window.location.search)); }, []);
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{__html:safeJsonLd(organizationSchema)}}/>
       <section className="gs-hero">
-        <img className="gs-hero-photo" src={brandedHero} alt={lang==="en"?"Illustrative London home cleaning":"Imagem ilustrativa de limpeza residencial"}/>
+        <img className="gs-hero-photo" src={brandedHero} fetchPriority="high" decoding="async" alt={lang==="en"?"Illustrative London home cleaning":"Imagem ilustrativa de limpeza residencial"}/>
         <div className="container-page gs-hero-copy">
           <p className="gs-gold">{lang==="en"?"PROFESSIONAL CLEANING ACROSS LONDON":"LIMPEZA PROFISSIONAL EM TODA LONDRES"}</p>
           <h1>{lang==="en"?"Cleaning services in London.":"Serviços de limpeza em Londres."}<br/><span>{lang==="en"?"More time for you.":"Mais tempo para você."}</span></h1>
@@ -446,6 +448,8 @@ function HomePage() {
         <div className="lcr-section-heading"><div><p className="eyebrow">{lang==="en"?"COVERING ALL LONDON":"ATENDIMENTO POR REGIÃO"}</p><h2>{t("home.areasTitle")}</h2></div><p>{t("home.areasLead")}</p></div>
         <div className="lcr-areas">{INITIAL_AREAS.map(a=><span key={a.district}><MapPin size={15}/><b>{a.district}</b> {a.name}</span>)}</div>
         <p className="text-sm text-muted-foreground mt-5">{t("areas.disclaimer")}</p>
+        <nav aria-label={lang==="en"?"Local cleaning guides":"Guias locais"} className="mt-6 flex flex-wrap gap-4">{Object.entries(AREA_PATHS).map(([name,path])=><a key={path} href={path} className="underline capitalize">{lang==="en"?"Cleaners in ":"Limpeza em "}{name}</a>)}</nav>
+        <nav aria-label={lang==="en"?"Cleaning advice":"Orientações sobre limpeza"} className="mt-5 flex flex-wrap gap-4"><a href={GUIDE_PATHS.prices} className="underline">{lang==="en"?"Cleaning prices in London":"Preços de limpeza em Londres"}</a><a href={GUIDE_PATHS.moving} className="underline">{lang==="en"?"End of tenancy cleaning checklist":"Checklist de limpeza de fim de contrato"}</a></nav>
       </section>
 
       <section id="faqs" className="lcr-faq">
