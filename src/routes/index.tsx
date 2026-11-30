@@ -122,10 +122,10 @@ function BeforeAfter() {
         if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
       }}>
       <div className="lcr-compare__after">
-        <img src={roomAfter} alt={lang === "en" ? "The same London living room, clean and neatly arranged" : "A mesma sala, limpa e organizada"} draggable={false} loading="eager" />
+        <img src={roomAfter} alt={lang === "en" ? "The same London living room, clean and neatly arranged" : "A mesma sala, limpa e organizada"} draggable={false} loading="lazy" decoding="async" />
       </div>
       <div className="lcr-compare__before" style={{ clipPath: "inset(0 " + (100 - split) + "% 0 0)" }}>
-        <img src={roomBefore} alt="" draggable={false} loading="eager" />
+        <img src={roomBefore} alt="" draggable={false} loading="lazy" decoding="async" />
       </div>
       <span className="lcr-compare__tag lcr-compare__tag--before">{lang === "en" ? "BEFORE" : "ANTES"}</span>
       <span className="lcr-compare__tag lcr-compare__tag--after">{lang === "en" ? "AFTER" : "DEPOIS"}</span>
@@ -373,7 +373,7 @@ function HomePage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html:safeJsonLd(organizationSchema)}}/>
       <section className="gs-hero">
-        <img className="gs-hero-photo" src={brandedHero} srcSet={brandedHeroMobile+" 900w, "+brandedHero+" 1672w"} sizes="100vw" fetchPriority="high" decoding="async" alt={lang==="en"?"Illustrative London home cleaning":"Imagem ilustrativa de limpeza residencial"}/>
+        <picture><source media="(max-width: 640px)" srcSet={brandedHeroMobile}/><img className="gs-hero-photo" src={brandedHero} width={1672} height={941} fetchPriority="high" decoding="async" alt={lang==="en"?"Illustrative London home cleaning":"Imagem ilustrativa de limpeza residencial"}/></picture>
         <div className="container-page gs-hero-copy">
           <p className="gs-gold">{lang==="en"?"PROFESSIONAL CLEANING ACROSS LONDON":"LIMPEZA PROFISSIONAL EM TODA LONDRES"}</p>
           <h1>{lang==="en"?"Cleaning services in London.":"Serviços de limpeza em Londres."}<br/><span>{lang==="en"?"More time for you.":"Mais tempo para você."}</span></h1>
