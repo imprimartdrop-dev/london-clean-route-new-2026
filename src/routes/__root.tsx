@@ -14,7 +14,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { I18nProvider } from "../lib/i18n";
-import { Header, Footer, CookieConsent } from "../components/site/Shell";
+import { Header, Footer, CookieConsent, LangToggle } from "../components/site/Shell";
 
 function NotFoundComponent() {
   return (
@@ -125,7 +125,9 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  const isAdmin = useLocation({ select: (location) => location.pathname.startsWith("/admin") });
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const isAdmin = pathname.startsWith("/admin");
+  const isBookingPreview = pathname === "/booking-preview" || pathname === "/customer-account-preview";
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -135,6 +137,12 @@ function RootComponent() {
           <main id="main">
             <Outlet />
           </main>
+        ) : isBookingPreview ? (
+          <>
+            <header className="border-b bg-[#fcfbf8]"><div className="container-page flex items-center justify-between gap-3 py-3"><a href="/" aria-label="GoodSpotless home"><img src="/goodspotless-topo.webp" alt="GoodSpotless" className="h-16 w-auto object-contain" /></a><LangToggle /></div></header>
+            <main id="main"><Outlet /></main>
+            <footer className="container-page border-t py-5 text-sm text-muted-foreground">GoodSpotless · Restricted preview · No live bookings or payments.</footer>
+          </>
         ) : (
           <>
             <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:p-3">
