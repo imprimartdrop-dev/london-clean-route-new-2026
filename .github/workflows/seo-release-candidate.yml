@@ -12,7 +12,10 @@ on:
       - '.github/workflows/seo-release-candidate.yml'
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
+concurrency:
+  group: goodspotless-seo-release-candidate
+  cancel-in-progress: false
 jobs:
   candidate:
     if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/feature/booking-housekeep-preview' || github.event_name == 'pull_request' && github.head_ref == 'feature/booking-housekeep-preview' && github.event.pull_request.head.repo.full_name == github.repository
@@ -44,9 +47,17 @@ jobs:
             sleep 1
           done
           python3 scripts/seo-http-check.py
-      - name: Save tested candidate patch without committing or deploying
+      - name: Save tested candidate patch without deploying
         run: git diff --binary > /tmp/goodspotless-seo-release.patch
       - uses: actions/upload-artifact@v4
         with:
           name: validated-seo-release-candidate
           path: /tmp/goodspotless-seo-release.patch
+      - name: Save validated release to dedicated branch only
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/sitemap.xml src/routes/*-cleaning-london.tsx src/components/site/AreaLanding.tsx src/components/site/CleaningGuide.tsx src/test/seo-release.test.ts src/test/seo-rendered-pages.test.tsx scripts/seo-http-check.py
+          git diff --cached --check
+          git commit -m 'Prepare tested public SEO sitemap and indexing release'
+          git push origin HEAD:refs/heads/release/seo-premium360
