@@ -1,0 +1,31 @@
+name: SEO HTTP preview validation
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check-preview:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feature/booking-housekeep-preview' || github.event_name == 'pull_request' && github.head_ref == 'feature/booking-housekeep-preview' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.3.10'
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+      - name: Start local production preview and verify crawlability
+        run: |
+          bun run preview --host 127.0.0.1 --port 4173 > /tmp/goodspotless-preview.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; cat /tmp/goodspotless-preview.log' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/ -o /dev/null; then break; fi
+            sleep 1
+          done
+          python3 scripts/seo-http-check.py
