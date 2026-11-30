@@ -1,5 +1,7 @@
 name: SEO HTTP preview validation
 on:
+  push:
+    branches: [feature/booking-housekeep-preview]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -7,7 +9,7 @@ permissions:
   contents: read
 jobs:
   check-preview:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feature/booking-housekeep-preview' || github.event_name == 'pull_request' && github.head_ref == 'feature/booking-housekeep-preview' && github.event.pull_request.head.repo.full_name == github.repository
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/feature/booking-housekeep-preview' || github.event_name == 'pull_request' && github.head_ref == 'feature/booking-housekeep-preview' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -29,3 +31,20 @@ jobs:
             sleep 1
           done
           python3 scripts/seo-http-check.py
+          mkdir -p /tmp/goodspotless-lighthouse
+          npx --yes lighthouse@12.8.2 http://127.0.0.1:4173/ --only-categories=performance,seo,accessibility,best-practices --chrome-flags='--headless --no-sandbox' --output=json --output-path=/tmp/goodspotless-lighthouse/mobile.json --quiet
+          npx --yes lighthouse@12.8.2 http://127.0.0.1:4173/ --preset=desktop --only-categories=performance,seo,accessibility,best-practices --chrome-flags='--headless --no-sandbox' --output=json --output-path=/tmp/goodspotless-lighthouse/desktop.json --quiet
+          python3 - <<'PY'
+          import json
+          for device in ['mobile','desktop']:
+              r=json.load(open('/tmp/goodspotless-lighthouse/'+device+'.json'))
+              assert not r.get('runtimeError'),r.get('runtimeError')
+              print('LIGHTHOUSE',device,{k:round(v['score']*100) for k,v in r['categories'].items()})
+              print('METRICS',device,{k:r['audits'][k].get('numericValue') for k in ['largest-contentful-paint','cumulative-layout-shift','total-blocking-time','first-contentful-paint','speed-index']})
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: seo-lighthouse-results
+          path: /tmp/goodspotless-lighthouse/*.json
+          if-no-files-found: ignore
