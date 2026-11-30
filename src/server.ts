@@ -52,7 +52,14 @@ export default {
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return await normalizeCatastrophicSsrResponse(response);
+      const normalized = await normalizeCatastrophicSsrResponse(response);
+      const hostname = new URL(request.url).hostname;
+      if (hostname !== "goodspotless.uk" && hostname !== "www.goodspotless.uk" && hostname !== "127.0.0.1" && hostname !== "localhost") {
+        const headers = new Headers(normalized.headers);
+        headers.set("X-Robots-Tag", "noindex, nofollow");
+        return new Response(normalized.body, { status: normalized.status, statusText: normalized.statusText, headers });
+      }
+      return normalized;
     } catch (error) {
       console.error(error);
       return new Response(renderErrorPage(), {

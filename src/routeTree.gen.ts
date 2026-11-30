@@ -11,6 +11,17 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AfterBuildersCleaningLondonRouteImport } from './routes/after-builders-cleaning-london'
+import { Route as AirbnbCleaningLondonRouteImport } from './routes/airbnb-cleaning-london'
+import { Route as CleanersClaphamRouteImport } from './routes/cleaners-clapham'
+import { Route as CleanersEalingRouteImport } from './routes/cleaners-ealing'
+import { Route as CleanersIslingtonRouteImport } from './routes/cleaners-islington'
+import { Route as DeepCleaningLondonRouteImport } from './routes/deep-cleaning-london'
+import { Route as DomesticCleaningLondonRouteImport } from './routes/domestic-cleaning-london'
+import { Route as EndOfTenancyCleaningLondonRouteImport } from './routes/end-of-tenancy-cleaning-london'
+import { Route as OfficeCleaningLondonRouteImport } from './routes/office-cleaning-london'
+import { Route as GuidesCleaningPricesLondonRouteImport } from './routes/guides.cleaning-prices-london'
+import { Route as GuidesEndOfTenancyCleaningChecklistRouteImport } from './routes/guides.end-of-tenancy-cleaning-checklist'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +33,174 @@ const AdminRoute = AdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AfterBuildersCleaningLondonRoute =
+  AfterBuildersCleaningLondonRouteImport.update({
+    id: '/after-builders-cleaning-london',
+    path: '/after-builders-cleaning-london',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const AirbnbCleaningLondonRoute = AirbnbCleaningLondonRouteImport.update({
+  id: '/airbnb-cleaning-london',
+  path: '/airbnb-cleaning-london',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CleanersClaphamRoute = CleanersClaphamRouteImport.update({
+  id: '/cleaners-clapham',
+  path: '/cleaners-clapham',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CleanersEalingRoute = CleanersEalingRouteImport.update({
+  id: '/cleaners-ealing',
+  path: '/cleaners-ealing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CleanersIslingtonRoute = CleanersIslingtonRouteImport.update({
+  id: '/cleaners-islington',
+  path: '/cleaners-islington',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DeepCleaningLondonRoute = DeepCleaningLondonRouteImport.update({
+  id: '/deep-cleaning-london',
+  path: '/deep-cleaning-london',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DomesticCleaningLondonRoute = DomesticCleaningLondonRouteImport.update({
+  id: '/domestic-cleaning-london',
+  path: '/domestic-cleaning-london',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EndOfTenancyCleaningLondonRoute =
+  EndOfTenancyCleaningLondonRouteImport.update({
+    id: '/end-of-tenancy-cleaning-london',
+    path: '/end-of-tenancy-cleaning-london',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const OfficeCleaningLondonRoute = OfficeCleaningLondonRouteImport.update({
+  id: '/office-cleaning-london',
+  path: '/office-cleaning-london',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuidesCleaningPricesLondonRoute =
+  GuidesCleaningPricesLondonRouteImport.update({
+    id: '/guides/cleaning-prices-london',
+    path: '/guides/cleaning-prices-london',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const GuidesEndOfTenancyCleaningChecklistRoute =
+  GuidesEndOfTenancyCleaningChecklistRouteImport.update({
+    id: '/guides/end-of-tenancy-cleaning-checklist',
+    path: '/guides/end-of-tenancy-cleaning-checklist',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/after-builders-cleaning-london': typeof AfterBuildersCleaningLondonRoute
+  '/airbnb-cleaning-london': typeof AirbnbCleaningLondonRoute
+  '/cleaners-clapham': typeof CleanersClaphamRoute
+  '/cleaners-ealing': typeof CleanersEalingRoute
+  '/cleaners-islington': typeof CleanersIslingtonRoute
+  '/deep-cleaning-london': typeof DeepCleaningLondonRoute
+  '/domestic-cleaning-london': typeof DomesticCleaningLondonRoute
+  '/end-of-tenancy-cleaning-london': typeof EndOfTenancyCleaningLondonRoute
+  '/office-cleaning-london': typeof OfficeCleaningLondonRoute
+  '/guides/cleaning-prices-london': typeof GuidesCleaningPricesLondonRoute
+  '/guides/end-of-tenancy-cleaning-checklist': typeof GuidesEndOfTenancyCleaningChecklistRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/after-builders-cleaning-london': typeof AfterBuildersCleaningLondonRoute
+  '/airbnb-cleaning-london': typeof AirbnbCleaningLondonRoute
+  '/cleaners-clapham': typeof CleanersClaphamRoute
+  '/cleaners-ealing': typeof CleanersEalingRoute
+  '/cleaners-islington': typeof CleanersIslingtonRoute
+  '/deep-cleaning-london': typeof DeepCleaningLondonRoute
+  '/domestic-cleaning-london': typeof DomesticCleaningLondonRoute
+  '/end-of-tenancy-cleaning-london': typeof EndOfTenancyCleaningLondonRoute
+  '/office-cleaning-london': typeof OfficeCleaningLondonRoute
+  '/guides/cleaning-prices-london': typeof GuidesCleaningPricesLondonRoute
+  '/guides/end-of-tenancy-cleaning-checklist': typeof GuidesEndOfTenancyCleaningChecklistRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/after-builders-cleaning-london': typeof AfterBuildersCleaningLondonRoute
+  '/airbnb-cleaning-london': typeof AirbnbCleaningLondonRoute
+  '/cleaners-clapham': typeof CleanersClaphamRoute
+  '/cleaners-ealing': typeof CleanersEalingRoute
+  '/cleaners-islington': typeof CleanersIslingtonRoute
+  '/deep-cleaning-london': typeof DeepCleaningLondonRoute
+  '/domestic-cleaning-london': typeof DomesticCleaningLondonRoute
+  '/end-of-tenancy-cleaning-london': typeof EndOfTenancyCleaningLondonRoute
+  '/office-cleaning-london': typeof OfficeCleaningLondonRoute
+  '/guides/cleaning-prices-london': typeof GuidesCleaningPricesLondonRoute
+  '/guides/end-of-tenancy-cleaning-checklist': typeof GuidesEndOfTenancyCleaningChecklistRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/admin'
+  fullPaths:
+    | '/'
+    | '/admin'
+    | '/after-builders-cleaning-london'
+    | '/airbnb-cleaning-london'
+    | '/cleaners-clapham'
+    | '/cleaners-ealing'
+    | '/cleaners-islington'
+    | '/deep-cleaning-london'
+    | '/domestic-cleaning-london'
+    | '/end-of-tenancy-cleaning-london'
+    | '/office-cleaning-london'
+    | '/guides/cleaning-prices-london'
+    | '/guides/end-of-tenancy-cleaning-checklist'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/admin'
-  id: '__root__' | '/' | '/admin'
+  to:
+    | '/'
+    | '/admin'
+    | '/after-builders-cleaning-london'
+    | '/airbnb-cleaning-london'
+    | '/cleaners-clapham'
+    | '/cleaners-ealing'
+    | '/cleaners-islington'
+    | '/deep-cleaning-london'
+    | '/domestic-cleaning-london'
+    | '/end-of-tenancy-cleaning-london'
+    | '/office-cleaning-london'
+    | '/guides/cleaning-prices-london'
+    | '/guides/end-of-tenancy-cleaning-checklist'
+  id:
+    | '__root__'
+    | '/'
+    | '/admin'
+    | '/after-builders-cleaning-london'
+    | '/airbnb-cleaning-london'
+    | '/cleaners-clapham'
+    | '/cleaners-ealing'
+    | '/cleaners-islington'
+    | '/deep-cleaning-london'
+    | '/domestic-cleaning-london'
+    | '/end-of-tenancy-cleaning-london'
+    | '/office-cleaning-london'
+    | '/guides/cleaning-prices-london'
+    | '/guides/end-of-tenancy-cleaning-checklist'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
+  AfterBuildersCleaningLondonRoute: typeof AfterBuildersCleaningLondonRoute
+  AirbnbCleaningLondonRoute: typeof AirbnbCleaningLondonRoute
+  CleanersClaphamRoute: typeof CleanersClaphamRoute
+  CleanersEalingRoute: typeof CleanersEalingRoute
+  CleanersIslingtonRoute: typeof CleanersIslingtonRoute
+  DeepCleaningLondonRoute: typeof DeepCleaningLondonRoute
+  DomesticCleaningLondonRoute: typeof DomesticCleaningLondonRoute
+  EndOfTenancyCleaningLondonRoute: typeof EndOfTenancyCleaningLondonRoute
+  OfficeCleaningLondonRoute: typeof OfficeCleaningLondonRoute
+  GuidesCleaningPricesLondonRoute: typeof GuidesCleaningPricesLondonRoute
+  GuidesEndOfTenancyCleaningChecklistRoute: typeof GuidesEndOfTenancyCleaningChecklistRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +219,101 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/after-builders-cleaning-london': {
+      id: '/after-builders-cleaning-london'
+      path: '/after-builders-cleaning-london'
+      fullPath: '/after-builders-cleaning-london'
+      preLoaderRoute: typeof AfterBuildersCleaningLondonRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/airbnb-cleaning-london': {
+      id: '/airbnb-cleaning-london'
+      path: '/airbnb-cleaning-london'
+      fullPath: '/airbnb-cleaning-london'
+      preLoaderRoute: typeof AirbnbCleaningLondonRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cleaners-clapham': {
+      id: '/cleaners-clapham'
+      path: '/cleaners-clapham'
+      fullPath: '/cleaners-clapham'
+      preLoaderRoute: typeof CleanersClaphamRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cleaners-ealing': {
+      id: '/cleaners-ealing'
+      path: '/cleaners-ealing'
+      fullPath: '/cleaners-ealing'
+      preLoaderRoute: typeof CleanersEalingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cleaners-islington': {
+      id: '/cleaners-islington'
+      path: '/cleaners-islington'
+      fullPath: '/cleaners-islington'
+      preLoaderRoute: typeof CleanersIslingtonRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/deep-cleaning-london': {
+      id: '/deep-cleaning-london'
+      path: '/deep-cleaning-london'
+      fullPath: '/deep-cleaning-london'
+      preLoaderRoute: typeof DeepCleaningLondonRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/domestic-cleaning-london': {
+      id: '/domestic-cleaning-london'
+      path: '/domestic-cleaning-london'
+      fullPath: '/domestic-cleaning-london'
+      preLoaderRoute: typeof DomesticCleaningLondonRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/end-of-tenancy-cleaning-london': {
+      id: '/end-of-tenancy-cleaning-london'
+      path: '/end-of-tenancy-cleaning-london'
+      fullPath: '/end-of-tenancy-cleaning-london'
+      preLoaderRoute: typeof EndOfTenancyCleaningLondonRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/office-cleaning-london': {
+      id: '/office-cleaning-london'
+      path: '/office-cleaning-london'
+      fullPath: '/office-cleaning-london'
+      preLoaderRoute: typeof OfficeCleaningLondonRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guides/cleaning-prices-london': {
+      id: '/guides/cleaning-prices-london'
+      path: '/guides/cleaning-prices-london'
+      fullPath: '/guides/cleaning-prices-london'
+      preLoaderRoute: typeof GuidesCleaningPricesLondonRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guides/end-of-tenancy-cleaning-checklist': {
+      id: '/guides/end-of-tenancy-cleaning-checklist'
+      path: '/guides/end-of-tenancy-cleaning-checklist'
+      fullPath: '/guides/end-of-tenancy-cleaning-checklist'
+      preLoaderRoute: typeof GuidesEndOfTenancyCleaningChecklistRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
+  AfterBuildersCleaningLondonRoute: AfterBuildersCleaningLondonRoute,
+  AirbnbCleaningLondonRoute: AirbnbCleaningLondonRoute,
+  CleanersClaphamRoute: CleanersClaphamRoute,
+  CleanersEalingRoute: CleanersEalingRoute,
+  CleanersIslingtonRoute: CleanersIslingtonRoute,
+  DeepCleaningLondonRoute: DeepCleaningLondonRoute,
+  DomesticCleaningLondonRoute: DomesticCleaningLondonRoute,
+  EndOfTenancyCleaningLondonRoute: EndOfTenancyCleaningLondonRoute,
+  OfficeCleaningLondonRoute: OfficeCleaningLondonRoute,
+  GuidesCleaningPricesLondonRoute: GuidesCleaningPricesLondonRoute,
+  GuidesEndOfTenancyCleaningChecklistRoute:
+    GuidesEndOfTenancyCleaningChecklistRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
