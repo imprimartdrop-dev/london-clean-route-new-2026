@@ -6,6 +6,9 @@ on:
       - 'scripts/optimize-images.py'
       - '.github/workflows/optimize-preview-images.yml'
   workflow_dispatch:
+concurrency:
+  group: goodspotless-image-preview-writes
+  cancel-in-progress: false
 permissions:
   contents: write
 jobs:
@@ -35,4 +38,6 @@ jobs:
           git add src/assets/*.webp src/routes/index.tsx docs/image-optimization-report.json
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git commit -m "Optimize original photos to verified lossless WebP"
+          git fetch origin refs/heads/feature/booking-housekeep-preview
+          git rebase FETCH_HEAD
           git push origin HEAD:refs/heads/feature/booking-housekeep-preview
