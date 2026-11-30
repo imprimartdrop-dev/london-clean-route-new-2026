@@ -1,3 +1,4 @@
+import {ServiceExamples} from "../components/site/ServiceExamples";
 import brandedHeroMedium from "../assets/6946F2FD-E78D-44E7-B145-4DC10A11E592-1280.webp";
 import brandedHeroCompact from "../assets/6946F2FD-E78D-44E7-B145-4DC10A11E592-640.webp";
 import brandedHeroMobile from "../assets/6946F2FD-E78D-44E7-B145-4DC10A11E592-900.webp";
@@ -446,6 +447,8 @@ function HomePage() {
           </div>
         </div>
       </section>
+
+      <div className="container-page py-12"><ServiceExamples/></div>
 
       <section id="areas" className="lcr-section container-page">
         <div className="lcr-section-heading"><div><p className="eyebrow">{lang==="en"?"COVERING ALL LONDON":"ATENDIMENTO POR REGIÃO"}</p><h2>{t("home.areasTitle")}</h2></div><p>{t("home.areasLead")}</p></div>
