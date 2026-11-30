@@ -23,10 +23,10 @@ jobs:
       - run: bun run build
       - name: Start local production preview and verify crawlability
         run: |
-          bun run preview --host 127.0.0.1 --port 4173 > /tmp/goodspotless-preview.log 2>&1 &
+          npx --yes wrangler@4.169.1 dev --config .output/server/wrangler.json --local --ip 127.0.0.1 --port 4173 > /tmp/goodspotless-preview.log 2>&1 &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true; cat /tmp/goodspotless-preview.log' EXIT
-          for i in $(seq 1 30); do
+          for i in $(seq 1 90); do
             if curl -fsS http://127.0.0.1:4173/ -o /dev/null; then break; fi
             sleep 1
           done
