@@ -1,3 +1,4 @@
+import {MovingOutChecklist} from "./MovingOutChecklist";
 import {CleaningEstimator} from "./CleaningEstimator";
 import {useI18n} from "../../lib/i18n";
 import {GUIDE_PATHS,SERVICE_PATHS,breadcrumbSchema,safeJsonLd,SITE_URL} from "../../lib/seo";
@@ -24,6 +25,7 @@ export function CleaningGuide({guide}:{guide:GuideKey}){
  <h1 className="text-4xl md:text-5xl">{tr(g.en,g.pt)}</h1>
  {g.sections.map(([en,pt,body,bodyPt])=><section key={en} className="space-y-3"><h2 className="text-2xl">{tr(en,pt)}</h2><p className="leading-relaxed">{tr(body,bodyPt)}</p></section>)}
  {guide==="prices"&&<CleaningEstimator/>}
+ {guide==="moving"&&<MovingOutChecklist/>}
  <section className="rounded-xl border p-6 space-y-4"><h2 className="text-2xl">{tr("Get a tailored cleaning quote","Solicite um orçamento personalizado")}</h2><p>{tr("Tell us about your property and preferred date. We confirm the scope, price and availability before booking.","Informe seu imóvel e data preferida. Confirmamos escopo, preço e disponibilidade antes de agendar.")}</p><a className="lcr-button inline-flex" href={serviceQuoteHref(g.slug)}>{tr("Request a quote","Solicitar orçamento")}</a><p><a href={SERVICE_PATHS[g.slug]} className="underline">{tr("Explore the service","Conheça o serviço")}</a></p></section>
  </article>;
 }
