@@ -11,6 +11,7 @@ import livingPhoto from "../assets/hero-living-room.jpg";
 import bedroomPhoto from "../assets/bedroom-shortlet.jpg";
 import { useI18n, pick, type DictKey } from "../lib/i18n";
 import { FAQS, INITIAL_AREAS, SERVICES } from "../lib/content";
+import { SERVICE_PATHS } from "../components/site/ServiceLanding";
 import { quoteSchema, STEP_SCHEMAS, normalisePostcode, validatePhotos } from "../lib/quote";
 import { trackSuccessfulEnquiry, trackQuoteInteraction } from "../lib/conversions";
 import { enquiryService, TURNSTILE_SITE_KEY } from "../lib/backend/enquiry-service";
@@ -20,7 +21,7 @@ import type { QuoteInput } from "../lib/quote";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "GOODSPOTLESS | Professional Cleaning Services Across London" },
+      { title: "Cleaning Services London | GoodSpotless" },
       { name: "description", content: "Professional home and commercial cleaning, end of tenancy, deep cleans, office cleaning and Airbnb changeovers across Greater London. Explore our services and request a free, no-obligation quote." },
       { property: "og:title", content: "GOODSPOTLESS — Cleaning, thoughtfully done" },
       { property: "og:description", content: "Professional cleaning for London homes, tenants and businesses." },
@@ -368,7 +369,7 @@ function HomePage() {
         <img className="gs-hero-photo" src={brandedHero} alt={lang==="en"?"Illustrative London home cleaning":"Imagem ilustrativa de limpeza residencial"}/>
         <div className="container-page gs-hero-copy">
           <p className="gs-gold">{lang==="en"?"PROFESSIONAL CLEANING ACROSS LONDON":"LIMPEZA PROFISSIONAL EM TODA LONDRES"}</p>
-          <h1>{lang==="en"?"A spotless home.":"Uma casa impecável."}<br/><span>{lang==="en"?"More time for you.":"Mais tempo para você."}</span></h1>
+          <h1>{lang==="en"?"Cleaning services in London.":"Serviços de limpeza em Londres."}<br/><span>{lang==="en"?"More time for you.":"Mais tempo para você."}</span></h1>
           <p>{lang==="en"?"Professional home and office cleaning tailored to your needs. Simple pricing and hassle-free quotes.":"Limpeza residencial e comercial adaptada às suas necessidades. Preços claros e orçamento sem complicação."}</p>
           <p className="gs-price">£19.90 <small>{lang==="en"?"from / hour · regular cleaning, minimum 3 hours":"a partir de / hora · limpeza regular, mínimo 3 horas"}</small></p>
           <form className="gs-postcode" onSubmit={e=>{e.preventDefault();setQuotePostcode(normalisePostcode(postcode));document.getElementById("quote")?.scrollIntoView({behavior:"smooth"});}}>
@@ -418,6 +419,7 @@ function HomePage() {
             <span className="lcr-service-more">{lang==="en"?"Request a quote":"Pedir orçamento"} <ArrowUpRight size={17}/></span>
           </a>)}
         </div>
+        <nav aria-label={lang==="en"?"Cleaning service details":"Detalhes dos serviços"} className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm">{SERVICES.map(s=><a key={s.slug} href={SERVICE_PATHS[s.slug]} className="underline">{pick(s.name,lang)}</a>)}</nav>
       </section>
 
       <section id="how" className="lcr-how">
