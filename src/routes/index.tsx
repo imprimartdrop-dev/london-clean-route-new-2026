@@ -1,7 +1,11 @@
-import brandedHero from "../assets/6946F2FD-E78D-44E7-B145-4DC10A11E592.png";
-import tenancyPhoto from "../assets/8E99BFF5-8792-42BE-85B0-B9CB3E0A0D99.png";
-import buildersPhoto from "../assets/0BE17092-01EE-4FD0-8C19-E960D7293714.png";
-import deepPhoto from "../assets/EA4F9977-3A1E-479D-B3AE-425B62C0D7C8.png";
+import brandedHeroMedium from "../assets/6946F2FD-E78D-44E7-B145-4DC10A11E592-1280.webp";
+import brandedHeroCompact from "../assets/6946F2FD-E78D-44E7-B145-4DC10A11E592-640.webp";
+import brandedHeroMobile from "../assets/6946F2FD-E78D-44E7-B145-4DC10A11E592-900.webp";
+import {AREA_PATHS,GUIDE_PATHS,organizationSchema,safeJsonLd} from "../lib/seo";
+import brandedHero from "../assets/6946F2FD-E78D-44E7-B145-4DC10A11E592.webp";
+import tenancyPhoto from "../assets/8E99BFF5-8792-42BE-85B0-B9CB3E0A0D99.webp";
+import buildersPhoto from "../assets/0BE17092-01EE-4FD0-8C19-E960D7293714.webp";
+import deepPhoto from "../assets/EA4F9977-3A1E-479D-B3AE-425B62C0D7C8.webp";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useId, useRef, useState, type PointerEvent } from "react";
 import { ArrowRight, ArrowUpRight, Check, ChevronLeft, ChevronRight, ClipboardCheck, Clock3, Home as HomeIcon, MapPin, ShieldCheck, Sparkles, MoveHorizontal } from "lucide-react";
@@ -10,7 +14,9 @@ import roomAfter from "../assets/cleaner-room-after.webp";
 import livingPhoto from "../assets/hero-living-room.jpg";
 import bedroomPhoto from "../assets/bedroom-shortlet.jpg";
 import { useI18n, pick, type DictKey } from "../lib/i18n";
-import { FAQS, INITIAL_AREAS, SERVICES } from "../lib/content";
+import { FAQS, INITIAL_AREAS, SERVICES, type ServiceSlug } from "../lib/content";
+import { serviceFromSearch, serviceQuoteHref } from "../lib/service-quote-link";
+import { SERVICE_PATHS } from "../components/site/ServiceLanding";
 import { quoteSchema, STEP_SCHEMAS, normalisePostcode, validatePhotos } from "../lib/quote";
 import { trackSuccessfulEnquiry, trackQuoteInteraction } from "../lib/conversions";
 import { enquiryService, TURNSTILE_SITE_KEY } from "../lib/backend/enquiry-service";
@@ -20,7 +26,7 @@ import type { QuoteInput } from "../lib/quote";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "GOODSPOTLESS | Professional Cleaning Services Across London" },
+      { title: "Cleaning Services London | GoodSpotless" },
       { name: "description", content: "Professional home and commercial cleaning, end of tenancy, deep cleans, office cleaning and Airbnb changeovers across Greater London. Explore our services and request a free, no-obligation quote." },
       { property: "og:title", content: "GOODSPOTLESS — Cleaning, thoughtfully done" },
       { property: "og:description", content: "Professional cleaning for London homes, tenants and businesses." },
@@ -118,10 +124,10 @@ function BeforeAfter() {
         if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
       }}>
       <div className="lcr-compare__after">
-        <img src={roomAfter} alt={lang === "en" ? "The same London living room, clean and neatly arranged" : "A mesma sala, limpa e organizada"} draggable={false} loading="eager" />
+        <img src={roomAfter} alt={lang === "en" ? "The same London living room, clean and neatly arranged" : "A mesma sala, limpa e organizada"} draggable={false} loading="lazy" decoding="async" />
       </div>
       <div className="lcr-compare__before" style={{ clipPath: "inset(0 " + (100 - split) + "% 0 0)" }}>
-        <img src={roomBefore} alt="" draggable={false} loading="eager" />
+        <img src={roomBefore} alt="" draggable={false} loading="lazy" decoding="async" />
       </div>
       <span className="lcr-compare__tag lcr-compare__tag--before">{lang === "en" ? "BEFORE" : "ANTES"}</span>
       <span className="lcr-compare__tag lcr-compare__tag--after">{lang === "en" ? "AFTER" : "DEPOIS"}</span>
@@ -151,10 +157,11 @@ const EXTRAS = [
   { id: "ironing", en: "Ironing", pt: "Passar roupas" },
 ];
 
-function QuoteWizard({ initialPostcode = "" }: { initialPostcode?: string }) {
+function QuoteWizard({ initialPostcode = "", initialService }: { initialPostcode?: string; initialService?: ServiceSlug }) {
   const { lang, t } = useI18n();
   const [step, setStep] = useState(1);
   const [draft, setDraft] = useState<Draft>(INITIAL);
+  useEffect(() => { if (initialService) setDraft(prev => ({...prev, service: initialService, homeType: initialService === "office-cleaning" ? "office" : prev.homeType})); }, [initialService]);
   useEffect(() => { if (initialPostcode) setDraft(prev => ({...prev, postcode: initialPostcode})); }, [initialPostcode]);
   const [extras, setExtras] = useState<string[]>([]);
   const [livingRooms, setLivingRooms] = useState(1);
@@ -362,13 +369,16 @@ function HomePage() {
   const { lang, t } = useI18n();
   const [postcode,setPostcode] = useState("");
   const [quotePostcode,setQuotePostcode] = useState("");
+  const [quoteService,setQuoteService] = useState<ServiceSlug | undefined>();
+  useEffect(() => { setQuoteService(serviceFromSearch(window.location.search)); }, []);
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{__html:safeJsonLd(organizationSchema)}}/>
       <section className="gs-hero">
-        <img className="gs-hero-photo" src={brandedHero} alt={lang==="en"?"Illustrative London home cleaning":"Imagem ilustrativa de limpeza residencial"}/>
+        <picture><source media="(max-width: 420px)" srcSet={brandedHeroCompact}/><source media="(max-width: 640px)" srcSet={brandedHeroMobile}/><source media="(max-width: 1280px)" srcSet={brandedHeroMedium}/><img className="gs-hero-photo" src={brandedHero} width={1672} height={941} fetchPriority="high" decoding="async" alt={lang==="en"?"Illustrative London home cleaning":"Imagem ilustrativa de limpeza residencial"}/></picture>
         <div className="container-page gs-hero-copy">
           <p className="gs-gold">{lang==="en"?"PROFESSIONAL CLEANING ACROSS LONDON":"LIMPEZA PROFISSIONAL EM TODA LONDRES"}</p>
-          <h1>{lang==="en"?"A spotless home.":"Uma casa impecável."}<br/><span>{lang==="en"?"More time for you.":"Mais tempo para você."}</span></h1>
+          <h1>{lang==="en"?"Cleaning services in London.":"Serviços de limpeza em Londres."}<br/><span>{lang==="en"?"More time for you.":"Mais tempo para você."}</span></h1>
           <p>{lang==="en"?"Professional home and office cleaning tailored to your needs. Simple pricing and hassle-free quotes.":"Limpeza residencial e comercial adaptada às suas necessidades. Preços claros e orçamento sem complicação."}</p>
           <p className="gs-price">£19.90 <small>{lang==="en"?"from / hour · regular cleaning, minimum 3 hours":"a partir de / hora · limpeza regular, mínimo 3 horas"}</small></p>
           <form className="gs-postcode" onSubmit={e=>{e.preventDefault();setQuotePostcode(normalisePostcode(postcode));document.getElementById("quote")?.scrollIntoView({behavior:"smooth"});}}>
@@ -401,7 +411,7 @@ function HomePage() {
       </section>
 
       <section id="quote" className="lcr-quote-section">
-        <div className="container-page"><QuoteWizard initialPostcode={quotePostcode}/></div>
+        <div className="container-page"><QuoteWizard initialPostcode={quotePostcode} initialService={quoteService}/></div>
       </section>
 
       <section id="services" className="lcr-section container-page">
@@ -410,7 +420,7 @@ function HomePage() {
           <p>{lang==="en"?"From regular visits to the deepest reset, choose a service that suits your home and your life.":"De visitas regulares à limpeza mais completa, escolha o serviço ideal para o seu espaço."}</p>
         </div>
         <div className="lcr-service-grid">
-          {SERVICES.map((s,i)=><a href="#quote" className="lcr-service-card" key={s.slug}>
+          {SERVICES.map((s,i)=><a href={serviceQuoteHref(s.slug)} className="lcr-service-card" key={s.slug}>
             <img className="gs-service-photo" src={[livingPhoto,deepPhoto,tenancyPhoto,bedroomPhoto,roomAfter,buildersPhoto][i]} alt="" loading="lazy"/><strong className="gs-card-price">{["£19.90/h","£26.90/h","£149","", "£22.90/h",""][i] ? (lang==="en"?"From ":"A partir de ")+["£19.90/h","£26.90/h","£149","","£22.90/h",""][i] : (lang==="en"?"Free quote":"Orçamento gratuito")}</strong>
             <div className="lcr-service-card__icon">{i===0?<HomeIcon size={28}/>:i===3?<Clock3 size={28}/>:<Sparkles size={28}/>}</div>
             <h3>{pick(s.name,lang)}</h3>
@@ -418,6 +428,7 @@ function HomePage() {
             <span className="lcr-service-more">{lang==="en"?"Request a quote":"Pedir orçamento"} <ArrowUpRight size={17}/></span>
           </a>)}
         </div>
+        <nav aria-label={lang==="en"?"Cleaning service details":"Detalhes dos serviços"} className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm">{SERVICES.map(s=><a key={s.slug} href={SERVICE_PATHS[s.slug]} className="underline">{pick(s.name,lang)}</a>)}</nav>
       </section>
 
       <section id="how" className="lcr-how">
@@ -440,6 +451,8 @@ function HomePage() {
         <div className="lcr-section-heading"><div><p className="eyebrow">{lang==="en"?"COVERING ALL LONDON":"ATENDIMENTO POR REGIÃO"}</p><h2>{t("home.areasTitle")}</h2></div><p>{t("home.areasLead")}</p></div>
         <div className="lcr-areas">{INITIAL_AREAS.map(a=><span key={a.district}><MapPin size={15}/><b>{a.district}</b> {a.name}</span>)}</div>
         <p className="text-sm text-muted-foreground mt-5">{t("areas.disclaimer")}</p>
+        <nav aria-label={lang==="en"?"Local cleaning guides":"Guias locais"} className="mt-6 flex flex-wrap gap-4">{Object.entries(AREA_PATHS).map(([name,path])=><a key={path} href={path} className="underline capitalize">{lang==="en"?"Cleaners in ":"Limpeza em "}{name}</a>)}</nav>
+        <nav aria-label={lang==="en"?"Cleaning advice":"Orientações sobre limpeza"} className="mt-5 flex flex-wrap gap-4"><a href={GUIDE_PATHS.prices} className="underline">{lang==="en"?"Cleaning prices in London":"Preços de limpeza em Londres"}</a><a href={GUIDE_PATHS.moving} className="underline">{lang==="en"?"End of tenancy cleaning checklist":"Checklist de limpeza de fim de contrato"}</a></nav>
       </section>
 
       <section id="faqs" className="lcr-faq">

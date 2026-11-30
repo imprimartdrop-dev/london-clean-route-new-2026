@@ -13,6 +13,7 @@ const CONSENT_STORAGE_KEY = "lcr-ads-consent-v1";
 const trackedReferences = new Set<string>();
 const pendingConversions = new Set<string>();
 let googleAdsTagLoaded = false;
+let sessionConsent: "all" | "essential" | undefined;
 
 type GoogleTagWindow = Window & {
   dataLayer?: unknown[];
@@ -37,9 +38,9 @@ const measurementConsent = {
 function hasAdvertisingConsent(): boolean {
   if (typeof window === "undefined") return false;
   try {
-    return window.localStorage.getItem(CONSENT_STORAGE_KEY) === "all";
+    return (sessionConsent ?? window.localStorage.getItem(CONSENT_STORAGE_KEY)) === "all";
   } catch {
-    return false;
+    return sessionConsent === "all";
   }
 }
 
@@ -49,7 +50,12 @@ function hasAdvertisingConsent(): boolean {
  */
 export function syncGoogleAdsConsent(choice?: "all" | "essential"): void {
   if (typeof window === "undefined") return;
-  const allowed = choice ? choice === "all" : hasAdvertisingConsent();
+  if (choice) {
+    // Keep explicit consent changes authoritative even when localStorage is blocked.
+    sessionConsent = choice;
+    try { window.localStorage.setItem(CONSENT_STORAGE_KEY, choice); } catch { /* tab-only choice */ }
+  }
+  const allowed = hasAdvertisingConsent();
   const tagWindow = window as GoogleTagWindow;
 
   if (!allowed) {
