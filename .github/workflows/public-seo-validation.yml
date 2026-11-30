@@ -32,6 +32,7 @@ jobs:
             sleep 1
           done
           python3 scripts/seo-http-check.py
+          python3 scripts/case-image-http-check.py
           mkdir -p /tmp/lighthouse
           npx --yes lighthouse@12.8.2 http://127.0.0.1:4173/ --only-categories=performance,seo,accessibility,best-practices --chrome-flags='--headless --no-sandbox' --output=json --output-path=/tmp/lighthouse/mobile.json --quiet
           npx --yes lighthouse@12.8.2 http://127.0.0.1:4173/ --preset=desktop --only-categories=performance,seo,accessibility,best-practices --chrome-flags='--headless --no-sandbox' --output=json --output-path=/tmp/lighthouse/desktop.json --quiet
