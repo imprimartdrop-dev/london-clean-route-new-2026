@@ -1,0 +1,51 @@
+[
+  {
+    "source": "6946F2FD-E78D-44E7-B145-4DC10A11E592.png",
+    "output": "6946F2FD-E78D-44E7-B145-4DC10A11E592.webp",
+    "width": 1672,
+    "height": 941,
+    "original_bytes": 3635870,
+    "webp_bytes": 1509742,
+    "pixel_identical": true,
+    "used": true
+  },
+  {
+    "source": "6946F2FD-E78D-44E7-B145-4DC10A11E592.png",
+    "output": "6946F2FD-E78D-44E7-B145-4DC10A11E592-900.webp",
+    "width": 900,
+    "height": 507,
+    "webp_bytes": 491034,
+    "resized_only": true,
+    "used": true
+  },
+  {
+    "source": "8E99BFF5-8792-42BE-85B0-B9CB3E0A0D99.png",
+    "output": "8E99BFF5-8792-42BE-85B0-B9CB3E0A0D99.webp",
+    "width": 1402,
+    "height": 1122,
+    "original_bytes": 3405060,
+    "webp_bytes": 1457160,
+    "pixel_identical": true,
+    "used": true
+  },
+  {
+    "source": "0BE17092-01EE-4FD0-8C19-E960D7293714.png",
+    "output": "0BE17092-01EE-4FD0-8C19-E960D7293714.webp",
+    "width": 1402,
+    "height": 1122,
+    "original_bytes": 3534335,
+    "webp_bytes": 1652204,
+    "pixel_identical": true,
+    "used": true
+  },
+  {
+    "source": "EA4F9977-3A1E-479D-B3AE-425B62C0D7C8.png",
+    "output": "EA4F9977-3A1E-479D-B3AE-425B62C0D7C8.webp",
+    "width": 1402,
+    "height": 1122,
+    "original_bytes": 2323988,
+    "webp_bytes": 1570762,
+    "pixel_identical": true,
+    "used": true
+  }
+]

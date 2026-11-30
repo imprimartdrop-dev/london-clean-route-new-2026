@@ -1,8 +1,9 @@
+import brandedHeroMobile from "../assets/6946F2FD-E78D-44E7-B145-4DC10A11E592-900.webp";
 import {AREA_PATHS,GUIDE_PATHS,organizationSchema,safeJsonLd} from "../lib/seo";
-import brandedHero from "../assets/6946F2FD-E78D-44E7-B145-4DC10A11E592.png";
-import tenancyPhoto from "../assets/8E99BFF5-8792-42BE-85B0-B9CB3E0A0D99.png";
-import buildersPhoto from "../assets/0BE17092-01EE-4FD0-8C19-E960D7293714.png";
-import deepPhoto from "../assets/EA4F9977-3A1E-479D-B3AE-425B62C0D7C8.png";
+import brandedHero from "../assets/6946F2FD-E78D-44E7-B145-4DC10A11E592.webp";
+import tenancyPhoto from "../assets/8E99BFF5-8792-42BE-85B0-B9CB3E0A0D99.webp";
+import buildersPhoto from "../assets/0BE17092-01EE-4FD0-8C19-E960D7293714.webp";
+import deepPhoto from "../assets/EA4F9977-3A1E-479D-B3AE-425B62C0D7C8.webp";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useId, useRef, useState, type PointerEvent } from "react";
 import { ArrowRight, ArrowUpRight, Check, ChevronLeft, ChevronRight, ClipboardCheck, Clock3, Home as HomeIcon, MapPin, ShieldCheck, Sparkles, MoveHorizontal } from "lucide-react";
@@ -372,7 +373,7 @@ function HomePage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html:safeJsonLd(organizationSchema)}}/>
       <section className="gs-hero">
-        <img className="gs-hero-photo" src={brandedHero} fetchPriority="high" decoding="async" alt={lang==="en"?"Illustrative London home cleaning":"Imagem ilustrativa de limpeza residencial"}/>
+        <img className="gs-hero-photo" src={brandedHero} srcSet={brandedHeroMobile+" 900w, "+brandedHero+" 1672w"} sizes="100vw" fetchPriority="high" decoding="async" alt={lang==="en"?"Illustrative London home cleaning":"Imagem ilustrativa de limpeza residencial"}/>
         <div className="container-page gs-hero-copy">
           <p className="gs-gold">{lang==="en"?"PROFESSIONAL CLEANING ACROSS LONDON":"LIMPEZA PROFISSIONAL EM TODA LONDRES"}</p>
           <h1>{lang==="en"?"Cleaning services in London.":"Serviços de limpeza em Londres."}<br/><span>{lang==="en"?"More time for you.":"Mais tempo para você."}</span></h1>
