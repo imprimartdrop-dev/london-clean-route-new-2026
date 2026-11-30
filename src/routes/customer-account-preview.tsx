@@ -45,7 +45,7 @@ function CustomerAccount() {
     const old=session;setSession(null);setRows(null);setEmail("");setError("");
     if(old)void customerSignOut(old);
   };
-  const status=(s:string)=>({requested:tr("Requested, not confirmed","Solicitada, não confirmada"),confirmed:tr("Confirmed","Confirmada"),cancelled:tr("Cancelled","Cancelada")}[s]||s);
+  const status=(s:CustomerBooking["status"])=>({requested:tr("Requested, not confirmed","Solicitada, não confirmada"),confirmed:tr("Confirmed","Confirmada"),cancelled:tr("Cancelled","Cancelada")}[s]||s);
   return <section className="container-page max-w-3xl py-12 space-y-6">
     <p className="eyebrow">{tr("Customer account · restricted preview","Área do cliente · prévia restrita")}</p>
     <h1 className="text-3xl md:text-5xl">{tr("My account","Minha conta")}</h1>
