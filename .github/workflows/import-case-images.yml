@@ -29,6 +29,17 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run build
       - run: bun run test
+      - name: Verify complete site and eight actual WebP responses
+        run: |
+          npx --yes wrangler@4.169.1 dev --config .output/server/wrangler.json --local --ip 127.0.0.1 --port 4173 > /tmp/seo-case-images.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; cat /tmp/seo-case-images.log' EXIT
+          for i in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:4173/ -o /dev/null; then break; fi
+            sleep 1
+          done
+          python3 scripts/seo-http-check.py
+          python3 scripts/case-image-http-check.py
       - name: Save validated images on SEO release branch only
         run: |
           git config user.name 'github-actions[bot]'
