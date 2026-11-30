@@ -10,7 +10,7 @@ export const AREA_PILOTS = {
 export type AreaKey=keyof typeof AREA_PILOTS;
 export function areaHead(key:AreaKey){
   const a=AREA_PILOTS[key];
-  return {meta:[{title:"Cleaners in "+a.name+" | GoodSpotless London"},{name:"description",content:"Request a tailored home cleaning quote in "+a.name+". Regular cleaning, deep cleans and move-out cleaning subject to confirmed postcode and availability."},{name:"robots",content:"noindex, follow"}],links:[{rel:"canonical",href:"https://goodspotless.uk/cleaners-"+key}]};
+  return {meta:[{title:"Cleaners in "+a.name+" | GoodSpotless London"},{name:"description",content:"Request a tailored home cleaning quote in "+a.name+". Regular cleaning, deep cleans and move-out cleaning subject to confirmed postcode and availability."},{name:"robots",content:"index, follow"}],links:[{rel:"canonical",href:"https://goodspotless.uk/cleaners-"+key}]};
 }
 export function AreaLanding({area}:{area:AreaKey}){
   const a=AREA_PILOTS[area];const {lang}=useI18n();const tr=(en:string,pt:string)=>lang==="en"?en:pt;

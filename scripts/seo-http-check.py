@@ -33,7 +33,7 @@ for path in paths:
     titles.add(page.titles[0])
     assert len(page.descriptions)==1 and page.descriptions[0],(path,"description",page.descriptions)
     if path!="/":
-        assert any("noindex" in x for x in page.robots),(path,"draft indexing")
+        assert not any("noindex" in x for x in page.robots),(path,"approved public indexing")
         assert any("#quote" in x for x in page.links),(path,"quote link")
     print("PASS",path,page.titles[0],flush=True)
 for path in ["/admin","/booking-preview","/customer-account-preview"]:
@@ -44,10 +44,10 @@ for path in ["/admin","/booking-preview","/customer-account-preview"]:
 with urlopen(base+"/sitemap.xml",timeout=20) as res:
     xml=ET.fromstring(res.read())
     urls=[x.text for x in xml.findall(".//{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
-    assert urls==["https://goodspotless.uk/"],urls
+    assert urls==["https://goodspotless.uk"+path for path in paths],urls
 try:
     with urlopen(base+"/this-seo-test-page-must-not-exist",timeout=20) as res:
         raise AssertionError(("missing URL must return 404",res.status))
 except HTTPError as e:
     assert e.code==404,e.code
-print("PASS missing URL 404 and draft sitemap",flush=True)
+print("PASS missing URL 404 and release sitemap",flush=True)

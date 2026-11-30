@@ -19,9 +19,9 @@ describe("SEO rendered page content",()=>{
    const schemas=Array.from(doc.querySelectorAll('script[type="application/ld+json"]')).map(s=>JSON.parse(s.textContent||"{}"));
    expect(schemas.some(s=>s["@type"]==="BreadcrumbList"&&s.itemListElement[1].item==="https://goodspotless.uk"+path)).toBe(true);
  });
- it("does not expose unapproved pages in the current sitemap",()=>{
+ it("includes approved pages in the public sitemap",()=>{
    const xml=readFileSync("public/sitemap.xml","utf8");
-   for(const {path} of pages)expect(xml).not.toContain("https://goodspotless.uk"+path);
+   for(const {path} of pages)expect(xml).toContain("https://goodspotless.uk"+path);
  });
  it("uses truthful organization data and safely serializes markup",()=>{
    expect(organizationSchema.name).toBe("GoodSpotless");

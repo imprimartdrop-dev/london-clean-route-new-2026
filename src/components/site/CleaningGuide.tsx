@@ -14,7 +14,7 @@ const guides={
  ["After the visit","Após a visita","Review the agreed checklist, take your own dated photographs where useful, and keep the invoice and inventory documents. Cleaning does not guarantee the return of a deposit; that depends on the tenancy, evidence and applicable rules.","Confira o checklist acordado, tire suas próprias fotos datadas quando útil e guarde recibos e documentos da vistoria. A limpeza não garante a devolução da caução; isso depende do contrato, provas e regras aplicáveis."]]}
 } as const;
 export type GuideKey=keyof typeof guides;
-export function guideHead(key:GuideKey){const g=guides[key];return {meta:[{title:g.en+" | GoodSpotless"},{name:"description",content:g.description},{name:"robots",content:"noindex, follow"}],links:[{rel:"canonical",href:SITE_URL+GUIDE_PATHS[key]}]};}
+export function guideHead(key:GuideKey){const g=guides[key];return {meta:[{title:g.en+" | GoodSpotless"},{name:"description",content:g.description},{name:"robots",content:"index, follow"}],links:[{rel:"canonical",href:SITE_URL+GUIDE_PATHS[key]}]};}
 export function CleaningGuide({guide}:{guide:GuideKey}){
  const {lang}=useI18n();const tr=(en:string,pt:string)=>lang==="en"?en:pt;const g=guides[guide];
  return <article className="container-page py-12 md:py-20 space-y-8 max-w-4xl">
