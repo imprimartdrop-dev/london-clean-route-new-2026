@@ -1,3 +1,4 @@
+import { serviceQuoteHref } from "../../lib/service-quote-link";
 import { ArrowRight, Check, MapPin } from "lucide-react";
 import { SERVICES, getService, type ServiceSlug } from "../../lib/content";
 import { useI18n, pick } from "../../lib/i18n";
@@ -41,12 +42,12 @@ export function ServiceLanding({slug}:{slug:ServiceSlug}){
    <div className="space-y-5"><p className="eyebrow">{tr("Professional cleaning · Greater London","Limpeza profissional · Grande Londres")}</p>
    <h1 className="text-4xl md:text-5xl font-medium">{tr(d.heading,d.pt)}</h1><p className="text-lg">{pick(service.intro,lang)}</p>
    <p>{pick(service.idealFor,lang)}</p>
-   <a href="/#quote" className="lcr-button inline-flex gap-2">{tr("Get a free quote","Solicitar orçamento grátis")} <ArrowRight size={18}/></a>
+   <a href={serviceQuoteHref(slug)} className="lcr-button inline-flex gap-2">{tr("Get a free quote","Solicitar orçamento grátis")} <ArrowRight size={18}/></a>
    <p className="text-sm text-muted-foreground">{tr("Dates and prices are confirmed before booking.","Datas e valores são confirmados antes do agendamento.")}</p></div>
    {(slug==="regular-domestic-cleaning"||slug==="short-let-changeovers")&&<img src={slug==="short-let-changeovers"?bedroomPhoto:livingPhoto} alt={tr("A clean and tidy home interior","Interior de casa limpo e organizado")} className="rounded-2xl w-full object-cover" width={800} height={600}/>}
   </section>
   <section><h2 className="text-2xl font-medium mb-5">{tr("What your clean can include","O que a limpeza pode incluir")}</h2><ul className="grid md:grid-cols-2 gap-3">{service.included.map(item=><li key={item.en} className="flex gap-3 rounded-xl border p-4"><Check className="shrink-0" size={20}/>{pick(item,lang)}</li>)}</ul></section>
-  <section className="rounded-2xl border p-6 space-y-3"><h2 className="text-2xl font-medium flex gap-2"><MapPin size={24}/>{tr("Cleaning in Greater London","Limpeza na Grande Londres")}</h2><p>{tr("Send your postcode and preferred date. We confirm your service area, travel and availability before accepting the booking.","Informe seu postcode e data preferida. Confirmamos a região, deslocamento e disponibilidade antes de aceitar a reserva.")}</p><a href="/#quote" className="underline font-semibold">{tr("Request your quote","Solicitar orçamento")}</a></section>
+  <section className="rounded-2xl border p-6 space-y-3"><h2 className="text-2xl font-medium flex gap-2"><MapPin size={24}/>{tr("Cleaning in Greater London","Limpeza na Grande Londres")}</h2><p>{tr("Send your postcode and preferred date. We confirm your service area, travel and availability before accepting the booking.","Informe seu postcode e data preferida. Confirmamos a região, deslocamento e disponibilidade antes de aceitar a reserva.")}</p><a href={serviceQuoteHref(slug)} className="underline font-semibold">{tr("Request your quote","Solicitar orçamento")}</a></section>
   <section><h2 className="text-2xl font-medium mb-4">{tr("Frequently asked questions","Perguntas frequentes")}</h2>{d.questions.map(q=><details key={q.q} className="border-b py-4"><summary className="font-semibold cursor-pointer">{tr(q.q,q.pq)}</summary><p className="mt-3">{tr(q.a,q.pa)}</p></details>)}</section>
   <section><h2 className="text-2xl font-medium mb-4">{tr("Other cleaning services","Outros serviços de limpeza")}</h2><div className="grid sm:grid-cols-2 gap-3">{SERVICES.filter(s=>s.slug!==slug).map(s=><a key={s.slug} className="rounded-xl border p-4 underline" href={SERVICE_PATHS[s.slug]}>{pick(s.name,lang)}</a>)}</div></section>
  </div>;
