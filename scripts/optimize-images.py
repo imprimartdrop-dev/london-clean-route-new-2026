@@ -44,6 +44,27 @@ for filename,var in files:
                 if old in source:
                     source=source.replace(old,'src={brandedHero} srcSet={brandedHeroMobile+" '+str(mobile.width)+'w, "+brandedHero+" '+str(image.width)+'w"} sizes="100vw" fetchPriority="high"')
                 report.append({"source":filename,"output":small.name,"width":mobile.width,"height":mobile.height,"webp_bytes":small.stat().st_size,"resized_only":True,"used":True})
+# Responsive delivery variants: downscale only, keep full-resolution source unchanged.
+with Image.open(root/files[0][0]) as raw:
+    original=ImageOps.exif_transpose(raw).convert("RGB")
+    icc=raw.info.get("icc_profile")
+    for width,var in [(640,"brandedHeroCompact"),(1280,"brandedHeroMedium")]:
+        resized=original.copy()
+        resized.thumbnail((width,9000),Image.Resampling.LANCZOS)
+        target=root/(Path(files[0][0]).stem+"-"+str(width)+".webp")
+        kwargs={"lossless":True,"method":6,"exact":True}
+        if icc: kwargs["icc_profile"]=icc
+        resized.save(target,format="WEBP",**kwargs)
+        assert resized.width<=width
+        with Image.open(target) as actual:
+            assert actual.size==resized.size
+            assert ImageChops.difference(resized,actual.convert("RGB")).getbbox() is None
+        if "import "+var+" " not in source:
+            source='import '+var+' from "../assets/'+target.name+'";\n'+source
+        report.append({"source":files[0][0],"output":target.name,"width":resized.width,"height":resized.height,"webp_bytes":target.stat().st_size,"resized_only":True,"pixel_identical_to_resized":True,"used":True})
+    old='<source media="(max-width: 640px)" srcSet={brandedHeroMobile}/>'
+    new='<source media="(max-width: 420px)" srcSet={brandedHeroCompact}/><source media="(max-width: 640px)" srcSet={brandedHeroMobile}/><source media="(max-width: 1280px)" srcSet={brandedHeroMedium}/>'
+    source=source.replace(old,new) if 'srcSet={brandedHeroCompact}' not in source else source
 route.write_text(source)
 Path("docs/image-optimization-report.json").write_text(json.dumps(report,indent=2)+"\n")
 print(json.dumps(report,indent=2))
