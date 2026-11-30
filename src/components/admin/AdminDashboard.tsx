@@ -1,3 +1,4 @@
+import { BookingAvailabilityPanel } from "./BookingAvailabilityPanel";
 import { OnlineBookingsPanel } from "./OnlineBookingsPanel";
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import {
@@ -1006,6 +1007,7 @@ export function AdminDashboard() {
           {pane === "overview" && (
             <>
               {session && <OnlineBookingsPanel session={session} />}
+              {session && <BookingAvailabilityPanel session={session} />}
               <section className="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 sm:p-6">
                 <div className="flex items-start gap-3">
                   <BellRing className="mt-1 shrink-0 text-emerald-900" size={24} />
