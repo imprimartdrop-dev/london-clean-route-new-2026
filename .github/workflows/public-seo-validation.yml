@@ -1,0 +1,52 @@
+name: Public SEO release validation
+on:
+  push:
+    branches: [release/seo-public-only]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/release/seo-public-only' || github.event_name == 'pull_request' && github.head_ref == 'release/seo-public-only' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.3.10'
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+      - run: bun run test
+      - name: Verify released routes, sitemap and Lighthouse
+        run: |
+          npx --yes wrangler@4.169.1 dev --config .output/server/wrangler.json --local --ip 127.0.0.1 --port 4173 > /tmp/seo-public.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; cat /tmp/seo-public.log' EXIT
+          for i in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:4173/ -o /dev/null; then break; fi
+            sleep 1
+          done
+          python3 scripts/seo-http-check.py
+          python3 scripts/case-image-http-check.py
+          mkdir -p /tmp/lighthouse
+          npx --yes lighthouse@12.8.2 http://127.0.0.1:4173/ --only-categories=performance,seo,accessibility,best-practices --chrome-flags='--headless --no-sandbox' --output=json --output-path=/tmp/lighthouse/mobile.json --quiet
+          npx --yes lighthouse@12.8.2 http://127.0.0.1:4173/ --preset=desktop --only-categories=performance,seo,accessibility,best-practices --chrome-flags='--headless --no-sandbox' --output=json --output-path=/tmp/lighthouse/desktop.json --quiet
+          python3 - <<'PY'
+          import json
+          for device in ["mobile","desktop"]:
+              r=json.load(open("/tmp/lighthouse/"+device+".json"))
+              assert not r.get("runtimeError"),r.get("runtimeError")
+              print("LIGHTHOUSE",device,{k:round(v["score"]*100) for k,v in r["categories"].items()})
+              print("METRICS",device,{k:r["audits"][k].get("numericValue") for k in ["largest-contentful-paint","cumulative-layout-shift","total-blocking-time"]})
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-seo-lighthouse
+          path: /tmp/lighthouse/*.json
+          if-no-files-found: ignore
