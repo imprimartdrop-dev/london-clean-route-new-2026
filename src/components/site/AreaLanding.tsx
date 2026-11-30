@@ -1,3 +1,4 @@
+import {AREA_PATHS,breadcrumbSchema,safeJsonLd,GUIDE_PATHS} from "../../lib/seo";
 import {useI18n} from "../../lib/i18n";
 import {serviceQuoteHref} from "../../lib/service-quote-link";
 import {SERVICE_PATHS} from "./ServiceLanding";
@@ -14,10 +15,12 @@ export function areaHead(key:AreaKey){
 export function AreaLanding({area}:{area:AreaKey}){
   const a=AREA_PILOTS[area];const {lang}=useI18n();const tr=(en:string,pt:string)=>lang==="en"?en:pt;
   return <div className="container-page py-12 md:py-20 space-y-9">
+    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:safeJsonLd(breadcrumbSchema("Cleaners in "+a.name,AREA_PATHS[area]))}}/>
     <nav aria-label="Breadcrumb" className="text-sm"><a href="/" className="underline">{tr("Home","Início")}</a> / {a.name}</nav>
     <section className="max-w-3xl space-y-5"><p className="eyebrow">{tr("London cleaning enquiries","Pedidos de limpeza em Londres")}</p><h1 className="text-4xl md:text-5xl">{tr("Cleaners in ","Limpeza em ")}{a.name}</h1><p className="text-lg">{tr(a.intro,a.pt)}</p><p>{tr("Postcodes to check: ","Postcodes a consultar: ")}{a.postal}</p><p className="text-sm">{tr("Coverage and dates are subject to confirmation. This is not a local office address or a guarantee of availability.","Região e datas sujeitas a confirmação. Não representa endereço de escritório local nem garantia de disponibilidade.")}</p><a className="lcr-button inline-flex" href={serviceQuoteHref("regular-domestic-cleaning")}>{tr("Request a free quote","Solicitar orçamento grátis")}</a></section>
     <section className="rounded-xl border p-6 space-y-3"><h2 className="text-2xl">{tr("Planning your clean in ","Planejando sua limpeza em ")}{a.name}</h2><p>{tr(a.detail,a.detailPt)}</p></section>
     <section className="space-y-4"><h2 className="text-2xl">{tr("Cleaning options","Opções de limpeza")}</h2><div className="grid sm:grid-cols-2 gap-3"><a className="rounded-xl border p-4 underline" href={SERVICE_PATHS["regular-domestic-cleaning"]}>{tr("Regular home cleaning","Limpeza residencial regular")}</a><a className="rounded-xl border p-4 underline" href={SERVICE_PATHS["deep-cleaning"]}>{tr("Deep cleaning","Faxina pesada")}</a><a className="rounded-xl border p-4 underline" href={SERVICE_PATHS["end-of-tenancy-cleaning"]}>{tr("End of tenancy cleaning","Limpeza de fim de contrato")}</a><a className="rounded-xl border p-4 underline" href={SERVICE_PATHS[a.secondary]}>{tr("Specialist service details","Detalhes de serviço específico")}</a></div></section>
     <section className="space-y-3"><h2 className="text-2xl">{tr("Frequently asked questions","Perguntas frequentes")}</h2><details className="border-b py-4"><summary className="font-semibold">{tr(a.faq,a.faqPt)}</summary><p className="mt-3">{tr(a.answer,a.answerPt)}</p></details></section>
+    <section className="space-y-3"><h2 className="text-2xl">{tr("Useful cleaning guides","Guias úteis de limpeza")}</h2><div className="flex flex-wrap gap-4"><a href={GUIDE_PATHS.prices} className="underline">{tr("Understand cleaning prices","Entenda os preços de limpeza")}</a><a href={GUIDE_PATHS.moving} className="underline">{tr("Moving-out cleaning checklist","Checklist de limpeza de saída")}</a></div></section>
   </div>;
 }
