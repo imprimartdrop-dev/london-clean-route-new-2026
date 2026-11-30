@@ -10,7 +10,8 @@ import roomAfter from "../assets/cleaner-room-after.webp";
 import livingPhoto from "../assets/hero-living-room.jpg";
 import bedroomPhoto from "../assets/bedroom-shortlet.jpg";
 import { useI18n, pick, type DictKey } from "../lib/i18n";
-import { FAQS, INITIAL_AREAS, SERVICES } from "../lib/content";
+import { FAQS, INITIAL_AREAS, SERVICES, type ServiceSlug } from "../lib/content";
+import { serviceFromSearch, serviceQuoteHref } from "../lib/service-quote-link";
 import { SERVICE_PATHS } from "../components/site/ServiceLanding";
 import { quoteSchema, STEP_SCHEMAS, normalisePostcode, validatePhotos } from "../lib/quote";
 import { trackSuccessfulEnquiry, trackQuoteInteraction } from "../lib/conversions";
@@ -152,10 +153,11 @@ const EXTRAS = [
   { id: "ironing", en: "Ironing", pt: "Passar roupas" },
 ];
 
-function QuoteWizard({ initialPostcode = "" }: { initialPostcode?: string }) {
+function QuoteWizard({ initialPostcode = "", initialService }: { initialPostcode?: string; initialService?: ServiceSlug }) {
   const { lang, t } = useI18n();
   const [step, setStep] = useState(1);
   const [draft, setDraft] = useState<Draft>(INITIAL);
+  useEffect(() => { if (initialService) setDraft(prev => ({...prev, service: initialService, homeType: initialService === "office-cleaning" ? "office" : prev.homeType})); }, [initialService]);
   useEffect(() => { if (initialPostcode) setDraft(prev => ({...prev, postcode: initialPostcode})); }, [initialPostcode]);
   const [extras, setExtras] = useState<string[]>([]);
   const [livingRooms, setLivingRooms] = useState(1);
@@ -363,6 +365,8 @@ function HomePage() {
   const { lang, t } = useI18n();
   const [postcode,setPostcode] = useState("");
   const [quotePostcode,setQuotePostcode] = useState("");
+  const [quoteService,setQuoteService] = useState<ServiceSlug | undefined>();
+  useEffect(() => { setQuoteService(serviceFromSearch(window.location.search)); }, []);
   return (
     <>
       <section className="gs-hero">
@@ -402,7 +406,7 @@ function HomePage() {
       </section>
 
       <section id="quote" className="lcr-quote-section">
-        <div className="container-page"><QuoteWizard initialPostcode={quotePostcode}/></div>
+        <div className="container-page"><QuoteWizard initialPostcode={quotePostcode} initialService={quoteService}/></div>
       </section>
 
       <section id="services" className="lcr-section container-page">
@@ -411,7 +415,7 @@ function HomePage() {
           <p>{lang==="en"?"From regular visits to the deepest reset, choose a service that suits your home and your life.":"De visitas regulares à limpeza mais completa, escolha o serviço ideal para o seu espaço."}</p>
         </div>
         <div className="lcr-service-grid">
-          {SERVICES.map((s,i)=><a href="#quote" className="lcr-service-card" key={s.slug}>
+          {SERVICES.map((s,i)=><a href={serviceQuoteHref(s.slug)} className="lcr-service-card" key={s.slug}>
             <img className="gs-service-photo" src={[livingPhoto,deepPhoto,tenancyPhoto,bedroomPhoto,roomAfter,buildersPhoto][i]} alt="" loading="lazy"/><strong className="gs-card-price">{["£19.90/h","£26.90/h","£149","", "£22.90/h",""][i] ? (lang==="en"?"From ":"A partir de ")+["£19.90/h","£26.90/h","£149","","£22.90/h",""][i] : (lang==="en"?"Free quote":"Orçamento gratuito")}</strong>
             <div className="lcr-service-card__icon">{i===0?<HomeIcon size={28}/>:i===3?<Clock3 size={28}/>:<Sparkles size={28}/>}</div>
             <h3>{pick(s.name,lang)}</h3>
