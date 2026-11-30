@@ -47,5 +47,25 @@
     "webp_bytes": 1570762,
     "pixel_identical": true,
     "used": true
+  },
+  {
+    "source": "6946F2FD-E78D-44E7-B145-4DC10A11E592.png",
+    "output": "6946F2FD-E78D-44E7-B145-4DC10A11E592-640.webp",
+    "width": 640,
+    "height": 360,
+    "webp_bytes": 263054,
+    "resized_only": true,
+    "pixel_identical_to_resized": true,
+    "used": true
+  },
+  {
+    "source": "6946F2FD-E78D-44E7-B145-4DC10A11E592.png",
+    "output": "6946F2FD-E78D-44E7-B145-4DC10A11E592-1280.webp",
+    "width": 1280,
+    "height": 720,
+    "webp_bytes": 955454,
+    "resized_only": true,
+    "pixel_identical_to_resized": true,
+    "used": true
   }
 ]

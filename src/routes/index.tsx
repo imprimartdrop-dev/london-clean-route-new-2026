@@ -1,3 +1,5 @@
+import brandedHeroMedium from "../assets/6946F2FD-E78D-44E7-B145-4DC10A11E592-1280.webp";
+import brandedHeroCompact from "../assets/6946F2FD-E78D-44E7-B145-4DC10A11E592-640.webp";
 import brandedHeroMobile from "../assets/6946F2FD-E78D-44E7-B145-4DC10A11E592-900.webp";
 import {AREA_PATHS,GUIDE_PATHS,organizationSchema,safeJsonLd} from "../lib/seo";
 import brandedHero from "../assets/6946F2FD-E78D-44E7-B145-4DC10A11E592.webp";
@@ -373,7 +375,7 @@ function HomePage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html:safeJsonLd(organizationSchema)}}/>
       <section className="gs-hero">
-        <picture><source media="(max-width: 640px)" srcSet={brandedHeroMobile}/><img className="gs-hero-photo" src={brandedHero} width={1672} height={941} fetchPriority="high" decoding="async" alt={lang==="en"?"Illustrative London home cleaning":"Imagem ilustrativa de limpeza residencial"}/></picture>
+        <picture><source media="(max-width: 420px)" srcSet={brandedHeroCompact}/><source media="(max-width: 640px)" srcSet={brandedHeroMobile}/><source media="(max-width: 1280px)" srcSet={brandedHeroMedium}/><img className="gs-hero-photo" src={brandedHero} width={1672} height={941} fetchPriority="high" decoding="async" alt={lang==="en"?"Illustrative London home cleaning":"Imagem ilustrativa de limpeza residencial"}/></picture>
         <div className="container-page gs-hero-copy">
           <p className="gs-gold">{lang==="en"?"PROFESSIONAL CLEANING ACROSS LONDON":"LIMPEZA PROFISSIONAL EM TODA LONDRES"}</p>
           <h1>{lang==="en"?"Cleaning services in London.":"Serviços de limpeza em Londres."}<br/><span>{lang==="en"?"More time for you.":"Mais tempo para você."}</span></h1>
