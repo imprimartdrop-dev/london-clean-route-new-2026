@@ -5,14 +5,8 @@ import { useI18n, pick } from "../../lib/i18n";
 import livingPhoto from "../../assets/hero-living-room.jpg";
 import bedroomPhoto from "../../assets/bedroom-shortlet.jpg";
 
-export const SERVICE_PATHS: Record<ServiceSlug,string> = {
-  "regular-domestic-cleaning":"/domestic-cleaning-london",
-  "deep-cleaning":"/deep-cleaning-london",
-  "end-of-tenancy-cleaning":"/end-of-tenancy-cleaning-london",
-  "short-let-changeovers":"/airbnb-cleaning-london",
-  "office-cleaning":"/office-cleaning-london",
-  "after-builders-cleaning":"/after-builders-cleaning-london",
-};
+import { SERVICE_PATHS, AREA_PATHS, GUIDE_PATHS, breadcrumbSchema, serviceSchema, safeJsonLd } from "../../lib/seo";
+export { SERVICE_PATHS };
 const details:Record<ServiceSlug,{heading:string;pt:string;questions:{q:string;a:string;pq:string;pa:string}[]}> = {
  "regular-domestic-cleaning":{heading:"Regular domestic cleaning in London",pt:"Limpeza residencial regular em Londres",questions:[
  {q:"How often can I arrange a clean?",a:"Choose weekly or fortnightly cleaning. We agree the schedule with you before confirming availability.",pq:"Com que frequência posso agendar?",pa:"Escolha limpeza semanal ou quinzenal. Confirmamos a disponibilidade antes de agendar."},
@@ -37,6 +31,8 @@ export function ServiceLanding({slug}:{slug:ServiceSlug}){
  const {lang}=useI18n(); const tr=(en:string,pt:string)=>lang==="en"?en:pt;
  const service=getService(slug)!;const d=details[slug];
  return <div className="container-page py-12 md:py-20 space-y-12">
+  <script type="application/ld+json" dangerouslySetInnerHTML={{__html:safeJsonLd(breadcrumbSchema(d.heading,SERVICE_PATHS[slug]))}}/>
+  <script type="application/ld+json" dangerouslySetInnerHTML={{__html:safeJsonLd(serviceSchema(d.heading,SERVICE_PATHS[slug],service.seoDescription))}}/>
   <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground"><a href="/" className="underline">{tr("Home","Início")}</a> / {pick(service.name,lang)}</nav>
   <section className="grid md:grid-cols-2 items-center gap-8">
    <div className="space-y-5"><p className="eyebrow">{tr("Professional cleaning · Greater London","Limpeza profissional · Grande Londres")}</p>
@@ -50,5 +46,6 @@ export function ServiceLanding({slug}:{slug:ServiceSlug}){
   <section className="rounded-2xl border p-6 space-y-3"><h2 className="text-2xl font-medium flex gap-2"><MapPin size={24}/>{tr("Cleaning in Greater London","Limpeza na Grande Londres")}</h2><p>{tr("Send your postcode and preferred date. We confirm your service area, travel and availability before accepting the booking.","Informe seu postcode e data preferida. Confirmamos a região, deslocamento e disponibilidade antes de aceitar a reserva.")}</p><a href={serviceQuoteHref(slug)} className="underline font-semibold">{tr("Request your quote","Solicitar orçamento")}</a></section>
   <section><h2 className="text-2xl font-medium mb-4">{tr("Frequently asked questions","Perguntas frequentes")}</h2>{d.questions.map(q=><details key={q.q} className="border-b py-4"><summary className="font-semibold cursor-pointer">{tr(q.q,q.pq)}</summary><p className="mt-3">{tr(q.a,q.pa)}</p></details>)}</section>
   <section><h2 className="text-2xl font-medium mb-4">{tr("Other cleaning services","Outros serviços de limpeza")}</h2><div className="grid sm:grid-cols-2 gap-3">{SERVICES.filter(s=>s.slug!==slug).map(s=><a key={s.slug} className="rounded-xl border p-4 underline" href={SERVICE_PATHS[s.slug]}>{pick(s.name,lang)}</a>)}</div></section>
+  <section className="space-y-3"><h2 className="text-2xl font-medium">{tr("Plan your local clean","Planeje sua limpeza local")}</h2><div className="flex flex-wrap gap-4">{Object.entries(AREA_PATHS).map(([name,path])=><a key={path} href={path} className="underline capitalize">{tr("Cleaners in ","Limpeza em ")}{name}</a>)}<a href={GUIDE_PATHS.prices} className="underline">{tr("Cleaning price guide","Guia de preços")}</a><a href={GUIDE_PATHS.moving} className="underline">{tr("Moving-out checklist","Checklist de mudança")}</a></div></section>
  </div>;
 }
